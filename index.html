@@ -123,46 +123,84 @@
       }
     ];
 
-    let sub="All", lang="hi", idx=0, picks={}, sec=0;
-    const subSel=document.getElementById("sub"), langSel=document.getElementById("lang");
-    const subs=["All",...new Set(Q.map(x=>x.sub))];
-    subSel.innerHTML=subs.map(s=>`<option value="${s}">${s}</option>`).join("");
+    let sub = "All", lang = "hi", idx = 0, picks = {}, sec = 0;
+    const subSel = document.getElementById("sub");
+    const langSel = document.getElementById("lang");
+    const subs = ["All", ...new Set(Q.map(x => x.sub))];
+    subSel.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("");
 
-    function list(){ return sub==="All"?Q:Q.filter(x=>x.sub===sub); }
-    function scoreCalc(){
-      let sc=0;
-      Q.forEach(q=>{ const p=picks[q.id]; if(p===undefined)return; sc += p===q.ans ? q.marks : -q.neg; });
-      document.getElementById("scoreBox").textContent=`Score: ${sc.toFixed(2)}`;
+    function list() {
+      return sub === "All" ? Q : Q.filter(x => x.sub === sub);
     }
-    function render(){
-      const arr=list(); if(idx>=arr.length) idx=0;
-      const q=arr[idx];
-      document.getElementById("palette").innerHTML=arr.map((x,i)=>{
-        const p=picks[x.id];
-        let c="dot"+(i===idx?" active":"")+(p!==undefined?(p===x.ans?" ok":" bad"):"");
-        return `<button class="${c}" onclick="go(${i})">${i+1}</button>`;
+
+    function scoreCalc() {
+      let sc = 0;
+      Q.forEach(q => {
+        const p = picks[q.id];
+        if (p === undefined) return;
+        sc += p === q.ans ? q.marks : -q.neg;
+      });
+      document.getElementById("scoreBox").textContent = `Score: ${sc.toFixed(2)}`;
+    }
+
+    function optClass(p, i, ans) {
+      if (p === undefined) return "opt";
+      if (i === ans) return "opt ok";
+      if (i === p) return "opt bad";
+      return "opt";
+    }
+
+    function dotClass(i, p, ans) {
+      let c = "dot";
+      if (i === idx) c += " active";
+      if (p !== undefined) c += (p === ans ? " ok" : " bad");
+      return c;
+    }
+
+    function render() {
+      const arr = list();
+      if (idx >= arr.length) idx = 0;
+      const q = arr[idx];
+
+      document.getElementById("palette").innerHTML = arr.map((x, i) => {
+        const p = picks[x.id];
+        return `<button class="${dotClass(i, p, x.ans)}" onclick="go(${i})">${i + 1}</button>`;
       }).join("");
-      document.getElementById("metaLeft").textContent=`${q.sub} · Q ${idx+1}/${arr.length}`;
-      document.getElementById("metaRight").textContent=`+${q.marks} / -${q.neg}`;
-      document.getElementById("qText").textContent=q.t[lang]||q.t.en||q.t.hi;
-      const opts=q.o[lang]||q.o.en||q.o.hi;
-      const p=picks[q.id];
-      document.getElementById("opts").innerHTML=opts.map((txt,i)=>{
-        let c="opt"+(p!==undefined?(i===q.ans?" ok":(i===p?" bad":""):"");
-        return `<button class="${c}" onclick="pick(${q.id},${i})">${i+1}. ${txt}</button>`;
-      }).join("");
-      const sol=document.getElementById("sol");
-      if(p!==undefined){ sol.style.display="block"; sol.textContent=q.s[lang]||q.s.en||q.s.hi; }
-      else sol.style.display="none";
+
+      document.getElementById("metaLeft").textContent = `${q.sub} · Q ${idx + 1}/${arr.length}`;
+      document.getElementById("metaRight").textContent = `+${q.marks} / -${q.neg}`;
+      document.getElementById("qText").textContent = q.t[lang] || q.t.en || q.t.hi;
+
+      const opts = q.o[lang] || q.o.en || q.o.hi;
+      const p = picks[q.id];
+      document.getElementById("opts").innerHTML = opts.map((txt, i) =>
+        `<button class="${optClass(p, i, q.ans)}" onclick="pick(${q.id},${i})">${i + 1}. ${txt}</button>`
+      ).join("");
+
+      const sol = document.getElementById("sol");
+      if (p !== undefined) {
+        sol.style.display = "block";
+        sol.textContent = q.s[lang] || q.s.en || q.s.hi;
+      } else {
+        sol.style.display = "none";
+      }
       scoreCalc();
     }
-    window.go=(i)=>{idx=i;render();};
-    window.pick=(id,i)=>{picks[id]=i;render();};
-    window.prevQ=()=>{if(idx>0){idx--;render();}};
-    window.nextQ=()=>{if(idx<list().length-1){idx++;render();}};
-    subSel.onchange=(e)=>{sub=e.target.value;idx=0;render();};
-    langSel.onchange=(e)=>{lang=e.target.value;render();};
-    setInterval(()=>{ sec++; const m=String(Math.floor(sec/60)).padStart(2,"0"), s=String(sec%60).padStart(2,"0"); document.getElementById("timer").textContent=`${m}:${s}`; },1000);
+
+    window.go = (i) => { idx = i; render(); };
+    window.pick = (id, i) => { picks[id] = i; render(); };
+    window.prevQ = () => { if (idx > 0) { idx--; render(); } };
+    window.nextQ = () => { if (idx < list().length - 1) { idx++; render(); } };
+    subSel.onchange = (e) => { sub = e.target.value; idx = 0; render(); };
+    langSel.onchange = (e) => { lang = e.target.value; render(); };
+
+    setInterval(() => {
+      sec++;
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      document.getElementById("timer").textContent = `${m}:${s}`;
+    }, 1000);
+
     render();
   </script>
 </body>
