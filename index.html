@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSG Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6fb; padding: 16px; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; max-width: 680px; margin: auto; }
+    .opt { display: block; width: 100%; text-align: left; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 15px; }
+    .ok { background: #dcfce7; border-color: #16a34a; }
+    .bad { background: #fee2e2; border-color: #dc2626; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    button.nav { flex: 1; padding: 10px; border-radius: 8px; border: 0; background: #164e87; color: #fff; font-weight: 600; }
+    select { padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <select id="lang">
+      <option value="hi">हिंदी</option>
+      <option value="en">English</option>
+    </select>
+    <div id="qText" style="font-weight:700; margin-bottom:10px;"></div>
+    <div id="opts"></div>
+    <div id="sol" style="margin-top:10px; color:#334155;"></div>
+    <div class="row">
+      <button class="nav" onclick="prevQ()">Prev</button>
+      <button class="nav" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+  <script>
+    const Q = [
+      {
+        hi: "चोलों, चेरों और पांड्यों के प्रमुखों के लिए तमिल शब्द ______ है।",
+        en: "The Tamil word for Chola, Chera, Pandya chiefs is ______.",
+        o_hi: ["दक्षिण पथ", "महा-मंडलेश्वर", "राजारामदेवा", "मुवेन्दार"],
+        o_en: ["Dakshinapatha", "Maha-mandaleshwar", "Rajarajadeva", "Muvendar"],
+        ans: 3,
+        sol_hi: "सही उत्तर: मुवेन्दार",
+        sol_en: "Correct: Muvendar"
+      },
+      {
+        hi: "DNA कुंडली खोलने वाला एंजाइम कौन सा है?",
+        en: "Which enzyme unwinds DNA?",
+        o_hi: ["हेलीकेस", "लाइगेज", "पॉलीमरेज", "गाइरेज"],
+        o_en: ["Helicase", "Ligase", "Polymerase", "Gyrase"],
+        ans: 0,
+        sol_hi: "सही उत्तर: हेलीकेस",
+        sol_en: "Correct: Helicase"
+      }
+    ];
+    let i = 0, lang = "hi", picked = null;
+    function render() {
+      const q = Q[i];
+      document.getElementById("qText").textContent = (i + 1) + ". " + q[lang];
+      const opts = q["o_" + lang];
+      const box = document.getElementById("opts");
+      box.innerHTML = "";
+      opts.forEach((t, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt" + (picked === idx ? (idx === q.ans ? " ok" : " bad") : "");
+        b.textContent = (idx + 1) + ". " + t;
+        b.onclick = () => { picked = idx; render(); };
+        box.appendChild(b);
+      });
+      document.getElementById("sol").textContent = picked !== null ? q["sol_" + lang] : "";
+    }
+    function nextQ() { if (i < Q.length - 1) { i++; picked = null; render(); } }
+    function prevQ() { if (i > 0) { i--; picked = null; render(); } }
+    document.getElementById("lang").onchange = (e) => { lang = e.target.value; render(); };
+    render();
+  </script>
+</body>
+</html>
